@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
@@ -8,13 +7,13 @@ import '../../core/theme/app_typography.dart';
 class OnboardingSlideData {
   final String title;
   final String subtitle;
-  final String imageUrl; // TODO: Replace placeholder network URLs with real photography assets
+  final String sceneryAsset;
   final bool showLogo;
 
   const OnboardingSlideData({
     required this.title,
     required this.subtitle,
-    required this.imageUrl,
+    required this.sceneryAsset,
     this.showLogo = false,
   });
 }
@@ -30,25 +29,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
 
-  // Slide content configuration with placeholder images from picsum.photos
-  // TODO: Replace placeholder picsum URLs with production trail & landscape photography
   static const List<OnboardingSlideData> _slides = [
     OnboardingSlideData(
       title: 'Discover India, your way',
       subtitle: 'Explore hidden trails, sacred peaks, and serene backwaters tailored to your journey.',
-      imageUrl: 'https://picsum.photos/id/1018/1080/1920', // TODO: Replace with real photography
+      sceneryAsset: 'assets/scenery/trekking.jpg',
       showLogo: true,
     ),
     OnboardingSlideData(
       title: 'Find treks, hikes & more — mapped for you',
-      subtitle: 'Curated routes with elevation profiles, waypoint guides, and interactive maps.',
-      imageUrl: 'https://picsum.photos/id/1043/1080/1920', // TODO: Replace with real photography
+      subtitle: 'Find destinations by state, activity and season.',
+      sceneryAsset: 'assets/scenery/roadtrip.jpg',
       showLogo: false,
     ),
     OnboardingSlideData(
-      title: 'Know the best time to go, always',
-      subtitle: 'Real-time weather insights, seasonal forecasts, and offline safety recommendations.',
-      imageUrl: 'https://picsum.photos/id/1015/1080/1920', // TODO: Replace with real photography
+      title: 'Plan your next getaway',
+      subtitle: 'Save places and organize your itinerary before you leave.',
+      sceneryAsset: 'assets/scenery/wellness.jpg',
       showLogo: false,
     ),
   ];
@@ -129,21 +126,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Background full-bleed photo
-        // TODO: Replace with real photography asset
-        CachedNetworkImage(
-          imageUrl: slide.imageUrl,
+        Image.asset(
+          slide.sceneryAsset,
           fit: BoxFit.cover,
-          placeholder: (context, url) => Container(
-            color: AppColors.primary,
-            child: const Center(
-              child: CircularProgressIndicator(color: AppColors.accent),
-            ),
-          ),
-          errorWidget: (context, url, error) => Container(
-            color: AppColors.primary,
-            child: const Icon(Icons.terrain, size: 64, color: AppColors.primaryLight),
-          ),
+          excludeFromSemantics: true,
         ),
 
         // Gradient overlay to guarantee high legibility for white text

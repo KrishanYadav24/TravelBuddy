@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import '../../core/widgets/destination_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -371,14 +371,7 @@ class _WishlistGridTile extends ConsumerWidget {
                 children: [
                   ClipRRect(
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                    child: CachedNetworkImage(
-                      imageUrl: destination.photoUrls.isNotEmpty
-                          ? destination.photoUrls.first
-                          : 'https://picsum.photos/id/1018/300/300',
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(color: AppColors.primaryLight.withValues(alpha: 0.3)),
-                      errorWidget: (context, url, error) => Container(color: AppColors.primaryLight),
-                    ),
+                    child: DestinationPhoto(destination),
                   ),
 
                   // Bookmark Button Top Right
