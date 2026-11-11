@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
+import '../../core/widgets/destination_photo.dart';
 import '../../core/widgets/sos_floating_button.dart';
 import '../../models/destination.dart';
 import '../../services/destination_repository.dart';
@@ -49,31 +51,40 @@ class _DestinationDetailScreenState
   @override
   Widget build(BuildContext context) {
     final asyncDestinations = ref.watch(allDestinationsProvider);
-    final allDestinations = asyncDestinations.asData?.value ?? [];
+    if (asyncDestinations.isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (asyncDestinations.hasError) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Destination')),
+        body: Center(
+          child: TextButton.icon(
+            onPressed: () => ref.invalidate(allDestinationsProvider),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Could not load destination. Retry'),
+          ),
+        ),
+      );
+    }
 
-    final destination = allDestinations.firstWhere(
-      (d) => d.id == widget.destinationId,
-      orElse: () => allDestinations.isNotEmpty
-          ? allDestinations.first
-          : const Destination(
-              id: 'fallback',
-              name: 'Destination',
-              activityTypes: ['trek'],
-              state: 'India',
-              region: 'Himalayas',
-              lat: 28.6139,
-              lng: 77.2090,
-              difficulty: DifficultyLevel.easy,
-              durationDays: 3,
-              altitudeMeters: 2000,
-              terrainType: 'Mountain',
-              description: 'Destination details loading...',
-              photoUrls: ['https://picsum.photos/seed/fallback/800/600'],
-              bestMonths: [1, 2, 3],
-              avgRating: 4.5,
-              reviewCount: 10,
-            ),
-    );
+    final allDestinations = asyncDestinations.requireValue;
+    final destination = allDestinations
+        .where((item) => item.id == widget.destinationId)
+        .firstOrNull;
+    if (destination == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Destination')),
+        body: Center(
+          child: TextButton(
+            onPressed: () => context.go('/explore'),
+            child: const Text('Destination unavailable. Back to Explore'),
+          ),
+        ),
+      );
+    }
+    final photoCount = destination.photoUrls.isEmpty ? 1 : destination.photoUrls.length;
 
     // Nearby destinations (excluding current)
     final nearbyDestinations = allDestinations
@@ -99,7 +110,7 @@ class _DestinationDetailScreenState
                       backgroundColor: Colors.black.withValues(alpha: 0.4),
                       child: IconButton(
                         icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
-                        onPressed: () => context.pop(),
+                        onPressed: () => context.canPop() ? context.pop() : context.go('/explore'),
                       ),
                     ),
                   ),
@@ -110,11 +121,17 @@ class _DestinationDetailScreenState
                       child: CircleAvatar(
                         backgroundColor: Colors.black.withValues(alpha: 0.4),
                         child: IconButton(
-                          icon: const Icon(Icons.share, color: Colors.white, size: 18),
-                          onPressed: () {
+                          icon: const Icon(Icons.copy, color: Colors.white, size: 18),
+                          tooltip: 'Copy destination details',
+                          onPressed: () async {
+                            await Clipboard.setData(ClipboardData(
+                              text: '${destination.name}, ${destination.state}\n'
+                                  'https://maps.google.com/?q=${destination.lat},${destination.lng}',
+                            ));
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Share link copied for ${destination.name}!'),
+                                content: Text('Copied ${destination.name} and its map link.'),
                                 duration: const Duration(seconds: 2),
                               ),
                             );
@@ -195,22 +212,16 @@ class _DestinationDetailScreenState
                         // Photo Carousel
                         PageView.builder(
                           controller: _pageController,
-                          itemCount: destination.photoUrls.length,
+                          itemCount: photoCount,
                           onPageChanged: (index) {
                             setState(() {
                               _currentPhotoIndex = index;
                             });
                           },
                           itemBuilder: (context, index) {
-                            return Image.network(
-                              destination.photoUrls[index],
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  color: AppColors.primaryLight.withValues(alpha: 0.2),
-                                  child: const Icon(Icons.landscape, size: 64, color: AppColors.primary),
-                                );
-                              },
+                            return DestinationPhoto(
+                              destination,
+                              photoUrl: destination.photoUrls.isEmpty ? null : destination.photoUrls[index],
                             );
                           },
                         ),

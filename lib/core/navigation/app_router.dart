@@ -1,10 +1,12 @@
 import 'package:go_router/go_router.dart';
+
 import '../../features/activity_selector/activity_selector_screen.dart';
 import '../../features/auth/auth_screen.dart';
 import '../../features/browse_by_state/browse_by_state_screen.dart';
 import '../../features/community/community_screen.dart';
 import '../../features/destination_detail/destination_detail_screen.dart';
 import '../../features/emergency/emergency_screen.dart';
+import '../../features/explore/explore_screen.dart';
 import '../../features/itinerary/itinerary_detail_screen.dart';
 import '../../features/itinerary/itinerary_screen.dart';
 import '../../features/map/map_screen.dart';
@@ -16,16 +18,18 @@ import '../../features/wishlist/wishlist_screen.dart';
 
 /// Central Router configuration utilizing GoRouter.
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/onboarding',
+  initialLocation: '/explore',
   routes: [
+    GoRoute(path: '/', redirect: (context, state) => '/explore'),
+    GoRoute(
+      path: '/explore',
+      builder: (context, state) => const ExploreScreen(),
+    ),
     GoRoute(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
     ),
-    GoRoute(
-      path: '/auth',
-      builder: (context, state) => const AuthScreen(),
-    ),
+    GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
     GoRoute(
       path: '/activity-selector',
       builder: (context, state) => const ActivitySelectorScreen(),
