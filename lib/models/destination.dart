@@ -103,7 +103,7 @@ class Destination {
   /// Returns true if the current month is in [bestMonths]
   bool isGoodTimeNow() {
     final currentMonth = DateTime.now().month;
-    return bestMonths.contains(currentMonth);
+    return bestMonths.isEmpty || bestMonths.contains(currentMonth);
   }
 
   /// Returns readable best time text string (e.g., "Jul - Sep")
@@ -113,9 +113,21 @@ class Destination {
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ];
-    final start = monthNames[bestMonths.first - 1];
-    final end = monthNames[bestMonths.last - 1];
-    if (start == end) return start;
-    return '$start - $end';
+    final months = bestMonths.where((month) => month >= 1 && month <= 12).toSet();
+    if (months.isEmpty) return 'Unavailable';
+    if (months.length == 12) return 'Year round';
+
+    final ranges = <String>[];
+    for (final start in months) {
+      final previousMonth = start == 1 ? 12 : start - 1;
+      if (months.contains(previousMonth)) continue;
+      var end = start;
+      while (months.contains(end % 12 + 1)) {
+        end = end % 12 + 1;
+      }
+      final startLabel = monthNames[start - 1];
+      ranges.add(start == end ? startLabel : '$startLabel–${monthNames[end - 1]}');
+    }
+    return ranges.join(', ');
   }
 }

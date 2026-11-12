@@ -9,6 +9,7 @@ import '../../models/activity_type.dart';
 import '../../models/destination.dart';
 import '../../services/destination_repository.dart';
 import '../wishlist/providers/wishlist_provider.dart';
+import 'destination_comparison.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
@@ -22,6 +23,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   ActivityType? _activity;
   bool _inSeason = false;
   bool _savedOnly = false;
+  final Map<String, Destination> _comparison = {};
 
   @override
   void dispose() {
@@ -36,6 +38,31 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       _inSeason = false;
       _savedOnly = false;
     });
+  }
+
+  void _toggleComparison(Destination destination) {
+    setState(() {
+      if (_comparison.containsKey(destination.id)) {
+        _comparison.remove(destination.id);
+      } else if (_comparison.length < 2) {
+        _comparison[destination.id] = destination;
+      }
+    });
+  }
+
+  void _showComparison() {
+    final pair = _comparison.values.toList();
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * .85,
+      ),
+      builder: (context) =>
+          DestinationComparison(first: pair.first, second: pair.last),
+    );
   }
 
   @override
@@ -164,6 +191,28 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                             ),
                           ],
                         ),
+                        if (_comparison.isNotEmpty)
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              for (final destination in _comparison.values)
+                                InputChip(
+                                  label: Text(destination.name),
+                                  onDeleted: () =>
+                                      _toggleComparison(destination),
+                                ),
+                              FilledButton.tonalIcon(
+                                onPressed: _comparison.length == 2
+                                    ? _showComparison
+                                    : null,
+                                icon: const Icon(Icons.compare_arrows),
+                                label: Text(
+                                  'Compare (${_comparison.length}/2)',
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
                   ),
@@ -255,6 +304,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                               key: ValueKey(destination.id),
                               destination: destination,
                               saved: saved.contains(destination.id),
+                              comparing: _comparison.containsKey(
+                                destination.id,
+                              ),
+                              onCompare:
+                                  _comparison.length < 2 ||
+                                      _comparison.containsKey(destination.id)
+                                  ? () => _toggleComparison(destination)
+                                  : null,
                               onSave: () => ref
                                   .read(wishlistProvider.notifier)
                                   .toggleWishlist(destination.id),
@@ -355,11 +412,15 @@ class _ExploreCard extends StatelessWidget {
     required this.destination,
     required this.saved,
     required this.onSave,
+    required this.comparing,
+    required this.onCompare,
   });
 
   final Destination destination;
   final bool saved;
   final VoidCallback onSave;
+  final bool comparing;
+  final VoidCallback? onCompare;
 
   @override
   Widget build(BuildContext context) {
@@ -377,6 +438,19 @@ class _ExploreCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   DestinationPhoto(destination),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: IconButton.filled(
+                      tooltip: comparing
+                          ? 'Remove ${destination.name} from comparison'
+                          : 'Compare ${destination.name}',
+                      onPressed: onCompare,
+                      icon: Icon(
+                        comparing ? Icons.check : Icons.compare_arrows,
+                      ),
+                    ),
+                  ),
                   Positioned(
                     top: 8,
                     right: 8,
