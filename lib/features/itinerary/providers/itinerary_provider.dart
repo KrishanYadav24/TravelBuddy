@@ -68,6 +68,19 @@ class ItineraryNotifier extends Notifier<List<Itinerary>> {
     state = state.where((t) => t.id != id).toList();
   }
 
+  void setPackedItem(String tripId, String itemId, bool packed) {
+    final index = state.indexWhere((trip) => trip.id == tripId);
+    if (index == -1) return;
+    final trip = state[index];
+    final items = {...trip.packedItems};
+    final changed = packed ? items.add(itemId) : items.remove(itemId);
+    if (!changed) return;
+
+    final updated = trip.copyWith(packedItems: items);
+    _saveToHive(updated);
+    state = [...state]..[index] = updated;
+  }
+
   void addStop(String itineraryId, String destinationId, {DateTime? plannedDate}) {
     final updated = state.map((trip) {
       if (trip.id == itineraryId) {

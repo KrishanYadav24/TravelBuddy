@@ -1,11 +1,12 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
+import '../../core/widgets/destination_photo.dart';
 import '../../models/destination.dart';
 import '../../models/itinerary.dart';
 import '../../services/destination_repository.dart';
@@ -40,6 +41,8 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
     final asyncDestinations = ref.watch(allDestinationsProvider);
     final allDestinations = asyncDestinations.asData?.value ?? [];
 
+    final knownIds = allDestinations.map((destination) => destination.id).toSet();
+
     // Resolve stops to actual Destination objects
     final stopDestinations = <Destination>[];
     for (var stop in itinerary.stops) {
@@ -47,7 +50,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
         (d) => d.id == stop.destinationId,
         orElse: () => Destination(
           id: stop.destinationId,
-          name: 'Unknown Spot (${stop.destinationId})',
+          name: asyncDestinations.isLoading ? 'Loading destination…' : 'Unavailable destination (${stop.destinationId})',
           activityTypes: ['trek'],
           state: 'India',
           region: 'Himalayas',
@@ -58,7 +61,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
           altitudeMeters: 1000,
           terrainType: 'Mountain',
           description: '',
-          photoUrls: ['https://picsum.photos/seed/stop/300/300'],
+          photoUrls: const [],
           bestMonths: [1],
           avgRating: 4.0,
           reviewCount: 1,
@@ -77,6 +80,13 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Copy trip plan',
+            icon: const Icon(Icons.copy),
+            onPressed: asyncDestinations.isLoading || itinerary.stops.isEmpty
+                ? null
+                : () => _copyTrip(context, itinerary, stopDestinations),
+          ),
           Builder(
             builder: (ctx) => IconButton(
               icon: const Icon(Icons.menu, color: AppColors.primary),
@@ -89,7 +99,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
       body: Column(
         children: [
           // 1. Mini Static Map Preview with Connected Polyline
-          _buildMapHeader(stopDestinations),
+          _buildMapHeader(stopDestinations.where((stop) => knownIds.contains(stop.id)).toList()),
 
           // 2. Add Stop Bar
           Container(
@@ -190,7 +200,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                   ),
           ),
 
-          // 4. Bottom Actions: Export as PDF & Download Offline Maps
+          // 4. Trip preparation actions
           _buildBottomActions(context, itinerary),
         ],
       ),
@@ -317,6 +327,25 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
     }
   }
 
+  Future<void> _copyTrip(
+    BuildContext context,
+    Itinerary trip,
+    List<Destination> destinations,
+  ) async {
+    final dates = MaterialLocalizations.of(context);
+    final text = StringBuffer(trip.name)..writeln();
+    for (var index = 0; index < trip.stops.length; index++) {
+      final date = trip.stops[index].plannedDate;
+      text.writeln('${index + 1}. ${destinations[index].name}'
+          '${date == null ? '' : ' · ${dates.formatMediumDate(date)}'}');
+    }
+    await Clipboard.setData(ClipboardData(text: text.toString().trimRight()));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Trip plan copied')),
+    );
+  }
+
   // ===========================================================================
   // Bottom Action Bar
   // ===========================================================================
@@ -337,7 +366,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
         top: false,
         child: Row(
           children: [
-            // Export as PDF (Stub Button)
+            // Packing checklist
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
@@ -345,24 +374,10 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                   side: const BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: () {
-                  /*
-                  ==============================================================
-                  TODO: PDF EXPORT INTEGRATION POINT
-                  Requires `pdf` + `printing` package. Generates a printable PDF
-                  doc containing destination stops, dates, and trail permits.
-                  ==============================================================
-                  */
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Export as PDF: Feature stub (PDF package integration ready)'),
-                      duration: Duration(seconds: 2),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.picture_as_pdf, size: 18, color: AppColors.primary),
+                onPressed: () => context.push('/itinerary/${Uri.encodeComponent(itinerary.id)}/packing'),
+                icon: const Icon(Icons.checklist, size: 18, color: AppColors.primary),
                 label: const Text(
-                  'Export PDF',
+                  'Packing list',
                   style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
@@ -383,7 +398,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                 },
                 icon: const Icon(Icons.download_for_offline, size: 18),
                 label: const Text(
-                  'Offline Maps',
+                  'Map demo',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
@@ -462,12 +477,7 @@ class _ItineraryStopTile extends StatelessWidget {
               child: SizedBox(
                 width: 48,
                 height: 48,
-                child: CachedNetworkImage(
-                  imageUrl: destination.photoUrls.isNotEmpty
-                      ? destination.photoUrls.first
-                      : 'https://picsum.photos/id/1018/300/300',
-                  fit: BoxFit.cover,
-                ),
+                child: DestinationPhoto(destination),
               ),
             ),
           ],

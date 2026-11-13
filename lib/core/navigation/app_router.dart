@@ -9,6 +9,7 @@ import '../../features/emergency/emergency_screen.dart';
 import '../../features/explore/explore_screen.dart';
 import '../../features/itinerary/itinerary_detail_screen.dart';
 import '../../features/itinerary/itinerary_screen.dart';
+import '../../features/itinerary/packing_checklist.dart';
 import '../../features/map/map_screen.dart';
 import '../../features/offline/offline_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -66,6 +67,11 @@ final GoRouter appRouter = GoRouter(
         final id = state.pathParameters['id'] ?? '';
         return ItineraryDetailScreen(itineraryId: id);
       },
+    ),
+    GoRoute(
+      path: '/itinerary/:id/packing',
+      builder: (context, state) =>
+          PackingChecklist(tripId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/offline',
