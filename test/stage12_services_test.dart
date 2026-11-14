@@ -9,8 +9,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Stage 12 Services & Cloud Integrations Unit Tests', () {
-    test('EnvConfig initializes and provides default mock fallback', () async {
-      await EnvConfig.init();
+    test('EnvConfig defaults to demo mode', () {
       expect(EnvConfig.useMockData, isTrue);
     });
 

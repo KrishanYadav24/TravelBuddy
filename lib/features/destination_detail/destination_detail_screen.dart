@@ -711,16 +711,6 @@ class _InfoPill extends StatelessWidget {
 // =============================================================================
 // SUB-WIDGET: Weather & Seasonality Card
 // =============================================================================
-/*
-================================================================================
-TODO: REAL WEATHER API INTEGRATION POINT
-================================================================================
-To wire real-time weather data:
-1. Replace mock values below with a WeatherRepository call (e.g., OpenWeatherMap API).
-2. Fetch live forecast using destination coordinates `(destination.lat, destination.lng)`.
-3. Provide reactive weather state via Riverpod `weatherProvider(destinationId)`.
-================================================================================
-*/
 class _WeatherCardWidget extends ConsumerWidget {
   final Destination destination;
 
@@ -745,7 +735,7 @@ class _WeatherCardWidget extends ConsumerWidget {
           height: 100,
           child: Center(child: CircularProgressIndicator()),
         ),
-        error: (err, stack) => Text('Weather unavailable: $err'),
+        error: (err, stack) => const Text('Weather is unavailable'),
         data: (weather) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -760,7 +750,7 @@ class _WeatherCardWidget extends ConsumerWidget {
                       Row(
                         children: [
                           Text(
-                            'Current Weather (Base Camp)',
+                            weather.isLiveApiData ? 'Local weather forecast' : 'Sample weather',
                             style: AppTypography.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -776,7 +766,7 @@ class _WeatherCardWidget extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              weather.isLiveApiData ? 'LIVE' : 'DEMO',
+                              weather.isLiveApiData ? 'OPENWEATHER' : 'DEMO',
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
@@ -801,9 +791,9 @@ class _WeatherCardWidget extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
 
-              // 5-Day Forecast Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: weather.dailyForecasts.map((forecast) {
                   return _ForecastDayChip(
                     day: forecast.dayName,
@@ -834,7 +824,7 @@ class _WeatherCardWidget extends ConsumerWidget {
             child: Row(
               children: List.generate(12, (index) {
                 final monthNum = index + 1;
-                final isBest = destination.bestMonths.contains(monthNum);
+                final isBest = destination.bestMonths.isEmpty || destination.bestMonths.contains(monthNum);
                 final isCurrent = monthNum == currentMonth;
 
                 return Container(

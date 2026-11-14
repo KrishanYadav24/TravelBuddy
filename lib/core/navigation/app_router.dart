@@ -91,7 +91,13 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/emergency',
-      builder: (context, state) => const EmergencyScreen(),
+      builder: (context, state) {
+        final location = state.extra;
+        if (location case (double latitude, double longitude, String? name)) {
+          return EmergencyScreen(latitude: latitude, longitude: longitude, destinationName: name);
+        }
+        return const EmergencyScreen();
+      },
     ),
   ],
 );

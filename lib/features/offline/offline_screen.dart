@@ -21,7 +21,7 @@ class OfflineScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Offline Map Manager',
+          'Offline map demo',
           style: AppTypography.textTheme.headlineMedium?.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -67,7 +67,7 @@ class OfflineScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Vector Tile Caching Interface Ready',
+                            'Simulated downloads',
                             style: AppTypography.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: AppColors.primary,
@@ -76,7 +76,7 @@ class OfflineScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           const Text(
-                            'Interactive mock download loop. Ready for Mapbox offline region integration.',
+                            'Try the download controls here. Map tiles are not saved to your device.',
                             style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
                           ),
                         ],
@@ -165,7 +165,7 @@ class OfflineScreen extends ConsumerWidget {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.crop_free),
-        label: const Text('Download Custom Map Area', style: TextStyle(fontWeight: FontWeight.bold)),
+        label: const Text('Simulate a custom region', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
     );
   }
@@ -386,7 +386,7 @@ class OfflineScreen extends ConsumerWidget {
                   },
                   icon: const Icon(Icons.download, size: 18, color: AppColors.primary),
                   label: const Text(
-                    'Download Region',
+                    'Simulate download',
                     style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                 ),
@@ -402,7 +402,7 @@ class OfflineScreen extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              'Downloading tiles...',
+                              'Simulating download…',
                               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
                             ),
                             Text(
@@ -443,7 +443,7 @@ class OfflineScreen extends ConsumerWidget {
                       Icon(Icons.check_circle, color: AppColors.accent, size: 18),
                       SizedBox(width: 6),
                       Text(
-                        'Downloaded & Offline Ready',
+                        'Simulation complete',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -547,12 +547,12 @@ class OfflineScreen extends ConsumerWidget {
                 context.pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Downloading custom area "$name"...'),
+                    content: Text('Simulating custom region "$name"...'),
                     backgroundColor: AppColors.accent,
                   ),
                 );
               },
-              child: const Text('Start Download'),
+              child: const Text('Start simulation'),
             ),
           ],
         );

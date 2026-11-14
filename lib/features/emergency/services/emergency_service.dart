@@ -36,16 +36,18 @@ class EmergencyService {
 
   /// Copy GPS coordinates text to system clipboard
   static Future<void> copyCoordinates(double lat, double lng) async {
-    final text = '${lat.toStringAsFixed(4)}° N, ${lng.toStringAsFixed(4)}° E';
-    await Clipboard.setData(ClipboardData(text: text));
+    await Clipboard.setData(ClipboardData(text: formatCoordinates(lat, lng)));
   }
 
-  /// Share current location via share_plus
+  static String formatCoordinates(double lat, double lng) =>
+      '${lat.abs().toStringAsFixed(4)}° ${lat < 0 ? 'S' : 'N'}, '
+      '${lng.abs().toStringAsFixed(4)}° ${lng < 0 ? 'W' : 'E'}';
+
+  /// Share a catalog destination's coordinates via share_plus.
   static Future<void> shareLocation({required double lat, required double lng, String? destinationName}) async {
-    final locationText = destinationName != null
-        ? 'EMERGENCY LOCATION: $destinationName (Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}). Maps link: https://maps.google.com/?q=$lat,$lng'
-        : 'EMERGENCY LOCATION: Lat: ${lat.toStringAsFixed(4)}, Lng: ${lng.toStringAsFixed(4)}. Maps link: https://maps.google.com/?q=$lat,$lng';
+    final locationText = '${destinationName ?? 'Destination'}\n'
+        '${formatCoordinates(lat, lng)}\nhttps://maps.google.com/?q=$lat,$lng';
     // ignore: deprecated_member_use
-    await Share.share(locationText, subject: 'Emergency Location Beacon');
+    await Share.share(locationText, subject: 'TravelBuddy destination coordinates');
   }
 }

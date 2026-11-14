@@ -21,7 +21,7 @@ class SosFloatingButton extends StatelessWidget {
       foregroundColor: Colors.white,
       tooltip: 'Emergency SOS',
       onPressed: () {
-        context.push('/emergency');
+        context.push('/emergency', extra: (latitude, longitude, destinationName));
       },
       child: const Stack(
         alignment: Alignment.center,
