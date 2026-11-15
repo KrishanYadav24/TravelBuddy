@@ -21,7 +21,7 @@ class MockDestinations {
       terrainType: 'Alpine Meadow & River Valleys',
       description:
           'A UNESCO World Heritage Site renowned for its vibrant endemic alpine flora, cascading waterfalls, and misty snow-capped peaks. Nestled in the Chamoli district, this high-altitude valley blooms into a rainbow carpet from July to September.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [7, 8, 9],
       avgRating: 4.8,
       reviewCount: 142,
@@ -42,7 +42,7 @@ class MockDestinations {
       terrainType: 'Pine Forests & Snow Ridge',
       description:
           'One of India\'s most popular winter summit treks. Offers a 360-degree panoramic view of Himalayan giants including Swargarohini, Bandarpoonch, and Black Peak from the summit.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [12, 1, 2, 3, 4],
       avgRating: 4.7,
       reviewCount: 215,
@@ -63,7 +63,7 @@ class MockDestinations {
       terrainType: 'High Altitude Snow Field & Glacial Lake',
       description:
           'A high-altitude glacial lake trek famous for the skeletal remains visible when ice thaws. Passes through Bedni and Ali Bugyal meadows.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [5, 6, 9, 10],
       avgRating: 4.6,
       reviewCount: 98,
@@ -84,7 +84,7 @@ class MockDestinations {
       terrainType: 'Rhododendron Ridge & Oak Forest',
       description:
           'A tranquil short trek in the lap of the Dhauladhar range. Accessible from McLeod Ganj, offering sweeping views of Kangra Valley.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [3, 4, 5, 9, 10, 11, 12],
       avgRating: 4.5,
       reviewCount: 320,
@@ -105,7 +105,7 @@ class MockDestinations {
       terrainType: 'Trans-Himalayan Glacier & Pass Crossing',
       description:
           'An exhilarating high-altitude pass connecting the lush Parvati Valley in Kullu with the cold desert valley of Spiti.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [7, 8, 9],
       avgRating: 4.9,
       reviewCount: 45,
@@ -126,7 +126,7 @@ class MockDestinations {
       terrainType: 'Shola Grasslands & Tea Estates',
       description:
           'The highest peak in Wayanad features a natural heart-shaped lake (Hridayathadakam) halfway to the summit amid misty tea plantations.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [9, 10, 11, 12, 1, 2, 3],
       avgRating: 4.4,
       reviewCount: 168,
@@ -151,7 +151,7 @@ class MockDestinations {
       terrainType: 'Tall Elephant Grass & Floodplain Wetlands',
       description:
           'Home to two-thirds of the world\'s great one-horned rhinoceroses. Features jeep and elephant safaris through Central, Western, and Eastern zones.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [11, 12, 1, 2, 3, 4],
       avgRating: 4.7,
       reviewCount: 190,
@@ -172,7 +172,7 @@ class MockDestinations {
       terrainType: 'Sal Forest & Ramganga River Basin',
       description:
           'India\'s oldest national park, famous for Royal Bengal tigers, wild elephants, gharials, and overnight stays inside Dhikala Forest Lodge.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [11, 12, 1, 2, 3, 4, 5, 6],
       avgRating: 4.6,
       reviewCount: 280,
@@ -193,7 +193,7 @@ class MockDestinations {
       terrainType: 'Dry Deciduous Forest & Teak Hills',
       description:
           'The sole remaining natural habitat of the endangered Asiatic Lion in the wild. Open gypsy safaris navigate through 8 designated jungle routes.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [12, 1, 2, 3, 4, 5],
       avgRating: 4.5,
       reviewCount: 145,
@@ -214,7 +214,7 @@ class MockDestinations {
       terrainType: 'Tidal Delta & Mangrove Estuary',
       description:
           'The world\'s largest mangrove forest delta. Navigate narrow creek waterways by boat to spot Royal Bengal tigers swimming between mudflat islands.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [11, 12, 1, 2, 3],
       avgRating: 4.5,
       reviewCount: 88,
@@ -236,7 +236,7 @@ class MockDestinations {
       terrainType: 'Bouldered Landscape & Temple Complex',
       description:
           'Step back into the 14th-century Vijayanagara Empire among colossal granite boulder hills, intricate stone chariots, Virupaksha temple rituals, and river coracle rides.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [10, 11, 12, 1, 2, 3],
       avgRating: 4.9,
       reviewCount: 310,
@@ -262,7 +262,7 @@ class MockDestinations {
       terrainType: 'Rural Desert Outskirts',
       description:
           'Live with local Bishnoi and Rajput families. Learn traditional block printing, pottery, authentic Marwari vegetarian cooking, and evening folk music under open courtyards.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [10, 11, 12, 1, 2, 3],
       avgRating: 4.8,
       reviewCount: 124,
@@ -288,7 +288,7 @@ class MockDestinations {
       terrainType: 'Naga Hills & Tribal Village',
       description:
           'Known as the "Festival of Festivals". Experience 16 major Naga tribes coming together in colorful traditional regalia with warrior dances, indigenous games, and craft bazaars.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [12], // December 1-10
       avgRating: 4.9,
       reviewCount: 205,
@@ -314,7 +314,7 @@ class MockDestinations {
       terrainType: 'Coastal Lagoon & Canal Villages',
       description:
           'Glide along serene palm-fringed backwater canals in a traditional Kettuvallam houseboat. Visit village coir-weaving workshops, toddy shops, and organic spice farms.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [9, 10, 11, 12, 1, 2, 3],
       avgRating: 4.7,
       reviewCount: 240,
@@ -344,7 +344,7 @@ class MockDestinations {
       terrainType: 'Ganges River Valley & Foothills',
       description:
           'Immerse in the Yoga Capital of the world. Daily sunrise Hatha & Vinyasa classes, Pranayama, Vedic chanting, Ganga Aarti, and Sattvic organic meals by the holy river.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [9, 10, 11, 2, 3, 4],
       avgRating: 4.9,
       reviewCount: 340,
@@ -366,7 +366,7 @@ class MockDestinations {
       terrainType: 'Arabian Sea Beach & Coconut Palms',
       description:
           'Authentic Ayurvedic physician consultations, Abhyanga oil massages, Shirodhara head therapies, and oceanfront herbal steam baths.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [6, 7, 8, 9, 10, 11, 12, 1, 2, 3],
       avgRating: 4.8,
       reviewCount: 180,
@@ -388,7 +388,7 @@ class MockDestinations {
       terrainType: 'Coffee Estate & Rainforest Canopies',
       description:
           'Disconnect from digital screens in a secluded coffee estate. Guided forest mindfulness walks (Shinrin-yoku), silent meals, and evening bell meditations.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [9, 10, 11, 12, 1, 2, 3, 4],
       avgRating: 4.7,
       reviewCount: 95,
@@ -415,7 +415,7 @@ class MockDestinations {
       terrainType: 'High-Altitude Alpine Passes & River Canyons',
       description:
           'One of the ultimate adventure road trips in Asia. Traverse 479 km crossing Rohtang/Atal Tunnel, Baralacha La, Lachulung La, and Tanglang La passes.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [6, 7, 8, 9],
       avgRating: 4.9,
       reviewCount: 420,
@@ -446,7 +446,7 @@ class MockDestinations {
       terrainType: 'Winding Coastal Ridges & Estuary Bridges',
       description:
           'Drive along the scenic Konkan coastline hugging the Arabian Sea. Enjoy cashew orchards, sea forts like Murud-Janjira & Sindhudurg, and fresh seafood shacks.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [10, 11, 12, 1, 2, 3],
       avgRating: 4.8,
       reviewCount: 290,
@@ -476,7 +476,7 @@ class MockDestinations {
       terrainType: 'White Salt Desert & Flat Salt Marshes',
       description:
           'Drive across the endless white salt desert expanse. Visit the highest point at Kala Dungar, craft villages in Nirona, and full moon night views over the salt flats.',
-      photoUrls: const [],
+      photoUrls: [],
       bestMonths: [11, 12, 1, 2],
       avgRating: 4.7,
       reviewCount: 170,

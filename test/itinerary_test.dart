@@ -1,11 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:travel_buddy/features/itinerary/providers/itinerary_provider.dart';
+import 'package:travel_buddy/models/itinerary.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ItineraryNotifier Unit Tests', () {
+    test('Packing state belongs to one trip and survives serialization', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(itineraryProvider.notifier);
+      final original = container.read(itineraryProvider).first;
+      final trip = notifier.createItinerary('Packing test');
+      notifier.setPackedItem(trip.id, 'documents', true);
+      notifier.setPackedItem(trip.id, 'documents', true);
+
+      final updated = container.read(itineraryProvider).first;
+      expect(Itinerary.fromJson(updated.toJson()).packedItems, {'documents'});
+      expect(original.packedItems, isEmpty);
+      final legacy = updated.toMap()..remove('packedItems');
+      expect(Itinerary.fromMap(legacy).packedItems, isEmpty);
+
+      notifier.setPackedItem(trip.id, 'documents', false);
+      expect(container.read(itineraryProvider).first.packedItems, isEmpty);
+    });
     test('Initial itinerary list is non-empty with default sample trip', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);

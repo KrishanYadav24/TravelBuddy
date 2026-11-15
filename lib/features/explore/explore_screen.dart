@@ -243,12 +243,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   data: (destinations) {
                     final matches = destinations.where((destination) {
                       if (_activity != null &&
-                          destination.category != _activity!.label)
+                          destination.category != _activity!.label) {
                         return false;
-                      if (_inSeason && !destination.isGoodTimeNow())
+                      }
+                      if (_inSeason && !destination.isGoodTimeNow()) {
                         return false;
-                      if (_savedOnly && !saved.contains(destination.id))
+                      }
+                      if (_savedOnly && !saved.contains(destination.id)) {
                         return false;
+                      }
                       final keywords = [
                         destination.name,
                         destination.region,
