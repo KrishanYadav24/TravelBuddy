@@ -52,6 +52,8 @@ The first release milestone should be reliable offline maps and verified destina
 
 The JPEGs in `assets/scenery/` were created with built-in image generation as illustrative category backgrounds. The prompts requested natural, editorial landscape images with no text. The subjects were a Himalayan footpath at dawn, an Assam rhino in floodplain grass, a southern Indian sandstone temple courtyard, quiet Kerala backwaters, and a winding Ladakh mountain road.
 
+TravelBuddy ships Fraunces and Inter with their SIL Open Font Licenses in `assets/fonts/` so typography loads without a network request.
+
 ## Checks
 
 ```sh
