@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
@@ -234,38 +235,59 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
       destinations.map((d) => d.lng).reduce((a, b) => a + b) / destinations.length,
     );
 
-    final markers = <Marker>{};
+    final markers = <Marker>[];
     for (int i = 0; i < destinations.length; i++) {
       final d = destinations[i];
       markers.add(
         Marker(
-          markerId: MarkerId('stop_$i'),
-          position: LatLng(d.lat, d.lng),
-          infoWindow: InfoWindow(title: '${i + 1}. ${d.name}'),
+          point: LatLng(d.lat, d.lng),
+          width: 40,
+          height: 40,
+          child: Tooltip(
+            message: '${i + 1}. ${d.name}',
+            child: Container(
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                '${i + 1}',
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+            ),
+          ),
         ),
       );
     }
 
-    final polyline = Polyline(
-      polylineId: const PolylineId('route_polyline'),
-      points: points,
-      color: AppColors.accent,
-      width: 4,
-    );
-
     return SizedBox(
       height: 180,
-      child: GoogleMap(
-        initialCameraPosition: CameraPosition(
-          target: center,
-          zoom: 7.0,
+      child: FlutterMap(
+        options: MapOptions(
+          initialCenter: center,
+          initialZoom: 7.0,
+          interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.none,
+          ),
         ),
-        markers: markers,
-        polylines: {polyline},
-        zoomControlsEnabled: false,
-        scrollGesturesEnabled: false,
-        rotateGesturesEnabled: false,
-        tiltGesturesEnabled: false,
+        children: [
+          TileLayer(
+            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.travelbuddy.app',
+          ),
+          PolylineLayer(
+            polylines: [
+              Polyline(
+                points: points,
+                color: AppColors.accent,
+                strokeWidth: 4,
+              ),
+            ],
+          ),
+          MarkerLayer(markers: markers),
+          const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
+        ],
       ),
     );
   }

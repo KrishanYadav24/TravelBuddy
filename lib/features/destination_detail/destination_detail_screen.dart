@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
@@ -1135,27 +1136,40 @@ class _RouteMapTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Non-Interactive GoogleMap Snippet
+          // Non-Interactive OpenStreetMap Snippet
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: SizedBox(
               height: 220,
-              child: GoogleMap(
-                initialCameraPosition: CameraPosition(
-                  target: LatLng(destination.lat, destination.lng),
-                  zoom: 11.0,
-                ),
-                markers: {
-                  Marker(
-                    markerId: MarkerId(destination.id),
-                    position: LatLng(destination.lat, destination.lng),
-                    infoWindow: InfoWindow(title: destination.name),
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCenter: LatLng(destination.lat, destination.lng),
+                  initialZoom: 11.0,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.none,
                   ),
-                },
-                zoomControlsEnabled: false,
-                scrollGesturesEnabled: false,
-                rotateGesturesEnabled: false,
-                tiltGesturesEnabled: false,
+                ),
+                children: [
+                  TileLayer(
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.travelbuddy.app',
+                  ),
+                  const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: LatLng(destination.lat, destination.lng),
+                        width: 40,
+                        height: 40,
+                        child: const Icon(
+                          Icons.location_on,
+                          color: Colors.red,
+                          size: 36,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),

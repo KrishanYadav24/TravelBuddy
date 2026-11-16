@@ -11,7 +11,7 @@ flutter pub get
 flutter run
 ```
 
-Explore, comparison, and trip planning require no API credentials. The map screens in this branch use Google Maps for Flutter. Enable Maps SDK for Android, Maps SDK for iOS, or Maps JavaScript API for the clients you ship and configure a restricted key on each platform. [Google Maps for Flutter setup](https://developers.google.com/maps/flutter-package/config)
+Explore, comparison, and trip planning require no API credentials. Online map previews use Flutter Map and OpenStreetMap tiles. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
 
 ### Optional live weather
 
@@ -40,7 +40,7 @@ The previous `.env` setup has been replaced by the local JSON configuration. Rot
 | Use | Service | Setup and status |
 | --- | --- | --- |
 | Weather | OpenWeather 5 Day / 3 Hour Forecast | Optional and wired. Use a development key locally and a backend proxy for production. [API docs](https://openweathermap.org/api/forecast5) |
-| Online maps | Google Maps Platform | Present in this branch. Enable the SDK or JavaScript API for each target and configure a restricted key. [Setup](https://developers.google.com/maps/flutter-package/config) |
+| Online maps | Flutter Map and OpenStreetMap | Online destination and itinerary previews. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) |
 | Offline maps | Mapbox Maps SDK for Flutter | Proposed for Android and iOS. Replace simulation with real style and tile region downloads. Public OpenStreetMap tile servers prohibit bulk download. [Mapbox offline example](https://docs.mapbox.com/flutter/maps/examples/offline/) · [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/) |
 | Route geometry | Mapbox Directions API | Proposed for driving and supported walking routes. Pair with verified GPX tracks where a trek requires trail-specific coverage. [Directions API](https://docs.mapbox.com/api/navigation/directions/) |
 | Accounts and sync | Firebase Auth, Firestore, Cloud Storage, App Check, and FCM | Proposed. Add Auth and Firestore rules first, then media and notifications. [Firebase for Flutter](https://firebase.google.com/docs/flutter/setup) · [App Check](https://firebase.google.com/docs/app-check) |

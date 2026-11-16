@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
@@ -28,7 +29,7 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 class _MapScreenState extends ConsumerState<MapScreen> {
-  GoogleMapController? _mapController;
+  final MapController _mapController = MapController();
   String? _selectedDestinationId;
 
   // Default initial camera position for India
@@ -39,15 +40,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   void dispose() {
-    _mapController?.dispose();
+    _mapController.dispose();
     _listScrollController.dispose();
     super.dispose();
   }
 
   void _recenterToIndia() {
-    _mapController?.animateCamera(
-      CameraUpdate.newLatLngZoom(_indiaCenter, _initialZoom),
-    );
+    _mapController.move(_indiaCenter, _initialZoom);
   }
 
   void _onSelectDestination(Destination dest, {bool centerMap = true}) {
@@ -55,31 +54,29 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       _selectedDestinationId = dest.id;
     });
 
-    if (centerMap && _mapController != null) {
-      _mapController!.animateCamera(
-        CameraUpdate.newLatLngZoom(
-          LatLng(dest.lat, dest.lng),
-          9.0, // Zoom level for detailed view
-        ),
+    if (centerMap) {
+      _mapController.move(
+        LatLng(dest.lat, dest.lng),
+        9.0,
       );
     }
   }
 
-  /// Get marker hue based on destination category
-  double _getCategoryHue(Destination dest) {
+  /// Get marker color based on destination category
+  Color _getCategoryColor(Destination dest) {
     switch (dest.category) {
       case 'Trekking & Hiking':
-        return BitmapDescriptor.hueGreen;
+        return Colors.green;
       case 'Wildlife & Safari Expeditions':
-        return BitmapDescriptor.hueOrange;
+        return Colors.orange;
       case 'Cultural Immersion Trips':
-        return BitmapDescriptor.hueYellow;
+        return Colors.amber.shade700;
       case 'Wellness & Relaxation Escapes':
-        return BitmapDescriptor.hueRose;
+        return Colors.pink;
       case 'Road Trips':
-        return BitmapDescriptor.hueAzure;
+        return Colors.blue;
       default:
-        return BitmapDescriptor.hueRed;
+        return Colors.red;
     }
   }
 
@@ -103,42 +100,54 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         return scoreB.compareTo(scoreA);
       });
 
-    // TODO: For large marker counts (>50), integrate google_maps_cluster_manager for pin clustering
-    final Set<Marker> markers = sortedDestinations.map((dest) {
+    // Build markers for flutter_map
+    final List<Marker> markers = sortedDestinations.map((dest) {
       final isSelected = dest.id == _selectedDestinationId;
+      final color = isSelected ? Colors.red : _getCategoryColor(dest);
 
       return Marker(
-        markerId: MarkerId(dest.id),
-        position: LatLng(dest.lat, dest.lng),
-        infoWindow: InfoWindow(
-          title: dest.name,
-          snippet: '${dest.state} • ${dest.category}',
-          onTap: () => context.go('/destination/${dest.id}'),
+        point: LatLng(dest.lat, dest.lng),
+        width: 40,
+        height: 40,
+        child: GestureDetector(
+          onTap: () => _onSelectDestination(dest, centerMap: true),
+          child: Tooltip(
+            message: '${dest.name}\n${dest.state} • ${dest.category}',
+            child: Icon(
+              Icons.location_on,
+              color: color,
+              size: isSelected ? 40 : 32,
+              shadows: const [
+                Shadow(color: Colors.black38, blurRadius: 4, offset: Offset(0, 2)),
+              ],
+            ),
+          ),
         ),
-        icon: BitmapDescriptor.defaultMarkerWithHue(
-          isSelected ? BitmapDescriptor.hueRed : _getCategoryHue(dest),
-        ),
-        onTap: () => _onSelectDestination(dest, centerMap: true),
       );
-    }).toSet();
+    }).toList();
 
     return Scaffold(
       endDrawer: const DebugNavigationDrawer(),
       body: Stack(
         children: [
-          // 1. Full-screen GoogleMap Widget
-          GoogleMap(
-            initialCameraPosition: const CameraPosition(
-              target: _indiaCenter,
-              zoom: _initialZoom,
+          // 1. Full-screen FlutterMap Widget (OpenStreetMap)
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _indiaCenter,
+              initialZoom: _initialZoom,
             ),
-            markers: markers,
-            onMapCreated: (controller) {
-              _mapController = controller;
-            },
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            mapToolbarEnabled: false,
+            children: [
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.travelbuddy.app',
+              ),
+              MarkerLayer(markers: markers),
+              const SimpleAttributionWidget(
+                source: Text('OpenStreetMap contributors'),
+                alignment: Alignment.centerRight,
+              ),
+            ],
           ),
 
           // 2. Transparent/Frosted Top App Bar Overlay
