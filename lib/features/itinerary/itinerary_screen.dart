@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
 import '../../models/itinerary.dart';
+import 'planning/group_trip_screen.dart';
 import 'providers/itinerary_provider.dart';
 
 class ItineraryScreen extends ConsumerWidget {
@@ -24,6 +25,11 @@ class ItineraryScreen extends ConsumerWidget {
           ),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.file_open_outlined),
+            tooltip: 'Import group plan',
+            onPressed: () => GroupTripScreen.importGroupPlan(context, ref),
+          ),
           // "+ New Trip" App Bar Action
           IconButton(
             icon: const Icon(Icons.add_circle_outline, color: AppColors.accent),

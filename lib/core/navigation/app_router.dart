@@ -10,6 +10,9 @@ import '../../features/explore/explore_screen.dart';
 import '../../features/itinerary/itinerary_detail_screen.dart';
 import '../../features/itinerary/itinerary_screen.dart';
 import '../../features/itinerary/packing_checklist.dart';
+import '../../features/itinerary/planning/trip_workspace_screen.dart';
+import '../../features/itinerary/planning/group_trip_screen.dart';
+import '../../features/itinerary/planning/trip_budget_screen.dart';
 import '../../features/map/map_screen.dart';
 import '../../features/offline/offline_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -74,6 +77,21 @@ final GoRouter appRouter = GoRouter(
           PackingChecklist(tripId: state.pathParameters['id']!),
     ),
     GoRoute(
+      path: '/itinerary/:id/workspace',
+      builder: (context, state) =>
+          TripWorkspaceScreen(tripId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/itinerary/:id/group',
+      builder: (context, state) =>
+          GroupTripScreen(tripId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/itinerary/:id/budget',
+      builder: (context, state) =>
+          TripBudgetScreen(tripId: state.pathParameters['id']!),
+    ),
+    GoRoute(
       path: '/offline',
       builder: (context, state) => const OfflineScreen(),
     ),
@@ -94,7 +112,11 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final location = state.extra;
         if (location case (double latitude, double longitude, String? name)) {
-          return EmergencyScreen(latitude: latitude, longitude: longitude, destinationName: name);
+          return EmergencyScreen(
+            latitude: latitude,
+            longitude: longitude,
+            destinationName: name,
+          );
         }
         return const EmergencyScreen();
       },

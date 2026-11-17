@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import 'widgets/online_map_tiles.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
@@ -138,15 +139,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               initialZoom: _initialZoom,
             ),
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.travelbuddy.app',
-              ),
+              const OnlineMapTiles(),
               MarkerLayer(markers: markers),
-              const SimpleAttributionWidget(
-                source: Text('OpenStreetMap contributors'),
-                alignment: Alignment.centerRight,
-              ),
+              const OnlineMapAttribution(alignment: Alignment.centerRight),
             ],
           ),
 

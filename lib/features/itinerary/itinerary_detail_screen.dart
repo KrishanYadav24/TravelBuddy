@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../map/widgets/online_map_tiles.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
@@ -272,10 +273,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
           ),
         ),
         children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.travelbuddy.app',
-          ),
+          const OnlineMapTiles(),
           PolylineLayer(
             polylines: [
               Polyline(
@@ -396,10 +394,10 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                   side: const BorderSide(color: AppColors.primary),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: () => context.push('/itinerary/${Uri.encodeComponent(itinerary.id)}/packing'),
-                icon: const Icon(Icons.checklist, size: 18, color: AppColors.primary),
+                onPressed: () => context.push('/itinerary/${Uri.encodeComponent(itinerary.id)}/workspace'),
+                icon: const Icon(Icons.event_note_outlined, size: 18, color: AppColors.primary),
                 label: const Text(
-                  'Packing list',
+                  'Trip workspace',
                   style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
