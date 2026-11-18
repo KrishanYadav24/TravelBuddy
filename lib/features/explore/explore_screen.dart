@@ -395,10 +395,21 @@ class _ExploreHero extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 18),
-                FilledButton.icon(
-                  onPressed: () => context.push('/browse-by-state'),
-                  icon: const Icon(Icons.location_on_outlined),
-                  label: const Text('Browse by state'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () => context.push('/browse-by-state'),
+                      icon: const Icon(Icons.location_on_outlined),
+                      label: const Text('Browse by state'),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => context.push('/trip-finder'),
+                      icon: const Icon(Icons.tune),
+                      label: const Text('Find a trip'),
+                    ),
+                  ],
                 ),
               ],
             ),

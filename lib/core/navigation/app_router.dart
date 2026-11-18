@@ -7,6 +7,7 @@ import '../../features/community/community_screen.dart';
 import '../../features/destination_detail/destination_detail_screen.dart';
 import '../../features/emergency/emergency_screen.dart';
 import '../../features/explore/explore_screen.dart';
+import '../../features/explore/trip_finder_screen.dart';
 import '../../features/itinerary/itinerary_detail_screen.dart';
 import '../../features/itinerary/itinerary_screen.dart';
 import '../../features/itinerary/packing_checklist.dart';
@@ -18,6 +19,7 @@ import '../../features/offline/offline_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/profile/my_reviews_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/trails/trail_guide_screen.dart';
 import '../../features/wishlist/wishlist_screen.dart';
 
 /// Central Router configuration utilizing GoRouter.
@@ -28,6 +30,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/explore',
       builder: (context, state) => const ExploreScreen(),
+    ),
+    GoRoute(
+      path: '/trip-finder',
+      builder: (context, state) => const TripFinderScreen(),
     ),
     GoRoute(
       path: '/onboarding',
@@ -55,6 +61,11 @@ final GoRouter appRouter = GoRouter(
         final id = state.pathParameters['id'] ?? 'unknown';
         return DestinationDetailScreen(destinationId: id);
       },
+    ),
+    GoRoute(
+      path: '/destination/:id/trail',
+      builder: (context, state) =>
+          TrailGuideScreen(destinationId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/wishlist',

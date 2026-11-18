@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../map/widgets/online_map_tiles.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
@@ -1116,12 +1117,9 @@ class _RouteMapTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Stub for full route GPS trail & elevation profile snippet.
-    return Padding(
+    return ListView(
       padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      children: [
           Text(
             'Trail Map & Coordinates',
             style: AppTypography.textTheme.bodyLarge?.copyWith(
@@ -1150,10 +1148,7 @@ class _RouteMapTab extends StatelessWidget {
                   ),
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.travelbuddy.app',
-                  ),
+                  const OnlineMapTiles(),
                   const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
                   MarkerLayer(
                     markers: [
@@ -1173,16 +1168,13 @@ class _RouteMapTab extends StatelessWidget {
               ),
             ),
           ),
-          if (destination.altitudeMeters != null)
-            Text(
-              'Elevation Profile: Base ${destination.altitudeMeters! - 1200}m ➔ Summit ${destination.altitudeMeters}m',
-              style: AppTypography.textTheme.bodyMedium?.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-        ],
-      ),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: () => context.push('/destination/${Uri.encodeComponent(destination.id)}/trail'),
+            icon: const Icon(Icons.route_outlined),
+            label: const Text('Trail guide and GPX'),
+          ),
+      ],
     );
   }
 }
@@ -1244,7 +1236,11 @@ class _PermitsSafetyTab extends StatelessWidget {
                     style: AppTypography.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
-                  Text(destination.permitInfo, style: AppTypography.textTheme.bodyMedium),
+                  Text('Confirm current permits and access with the local park authority.', style: AppTypography.textTheme.bodyMedium),
+                  TextButton(
+                    onPressed: () => context.push('/destination/${Uri.encodeComponent(destination.id)}/trail'),
+                    child: const Text('Open trail sources'),
+                  ),
                 ],
               ),
             ),

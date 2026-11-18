@@ -8,6 +8,7 @@ import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/itinerary/providers/itinerary_provider.dart';
 import 'features/profile/providers/profile_provider.dart';
+import 'features/trails/trail_guide_screen.dart';
 import 'features/wishlist/providers/wishlist_provider.dart';
 
 void main() async {
@@ -25,6 +26,7 @@ void main() async {
   await Hive.openBox<String>(kWishlistBoxName);
   await Hive.openBox<String>(kItinerariesBoxName);
   await Hive.openBox<dynamic>(kProfileBoxName);
+  await Hive.openBox<String>(trailsBoxName);
 
   runApp(
     const ProviderScope(
