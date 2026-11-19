@@ -414,11 +414,12 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () {
-                  context.push('/offline');
+                  final first = itinerary.stops.firstOrNull;
+                  context.push(first == null ? '/offline' : '/offline?destination=${Uri.encodeQueryComponent(first.destinationId)}');
                 },
                 icon: const Icon(Icons.download_for_offline, size: 18),
                 label: const Text(
-                  'Map demo',
+                  'Offline maps',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),

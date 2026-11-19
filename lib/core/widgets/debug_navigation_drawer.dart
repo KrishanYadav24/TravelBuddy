@@ -31,7 +31,7 @@ class DebugNavigationDrawer extends StatelessWidget {
         'icon': Icons.bookmark,
       },
       {'name': 'Trips', 'path': '/itinerary', 'icon': Icons.event_note},
-      {'name': 'Offline map demo', 'path': '/offline', 'icon': Icons.wifi_off},
+      {'name': 'Offline maps', 'path': '/offline', 'icon': Icons.wifi_off},
       {'name': 'Community', 'path': '/community', 'icon': Icons.groups},
       {'name': 'Profile', 'path': '/profile', 'icon': Icons.person},
       {

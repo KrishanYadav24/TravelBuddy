@@ -104,7 +104,9 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/offline',
-      builder: (context, state) => const OfflineScreen(),
+      builder: (context, state) => OfflineScreen(
+        destinationId: state.uri.queryParameters['destination'],
+      ),
     ),
     GoRoute(
       path: '/community',
