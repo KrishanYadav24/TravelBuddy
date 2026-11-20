@@ -19,9 +19,9 @@ class ItineraryNotifier extends Notifier<List<Itinerary>> {
         id: 'sample_trip_1',
         name: 'Himalayan Summer Expedition',
         stops: const [
-          ItineraryStop(destinationId: 'kedarkantha', order: 0),
-          ItineraryStop(destinationId: 'chopta_tungnath', order: 1),
-          ItineraryStop(destinationId: 'valley_of_flowers', order: 2),
+          ItineraryStop(destinationId: 'dest_02', order: 0),
+          ItineraryStop(destinationId: 'dest_04', order: 1),
+          ItineraryStop(destinationId: 'dest_01', order: 2),
         ],
         createdAt: DateTime.now(),
       );

@@ -61,7 +61,7 @@ class TripWorkspaceScreen extends ConsumerWidget {
                 children: [
                   FilledButton.tonalIcon(
                     icon: const Icon(Icons.picture_as_pdf_outlined),
-                    label: const Text('Share PDF'),
+                    label: const Text('Export PDF'),
                     onPressed: () => _export(
                       context,
                       () => pdfForTrip(

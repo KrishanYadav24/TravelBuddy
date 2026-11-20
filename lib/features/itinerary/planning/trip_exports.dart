@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:file_selector/file_selector.dart' show getSaveLocation;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/widgets.dart' as pdf;
@@ -126,6 +129,21 @@ Future<void> shareTripFile(
   String mime,
   Uint8List bytes,
 ) async {
+  if (!kIsWeb &&
+      {
+        TargetPlatform.linux,
+        TargetPlatform.windows,
+      }.contains(defaultTargetPlatform)) {
+    final location = await getSaveLocation(suggestedName: name);
+    if (location != null) {
+      await XFile.fromData(
+        bytes,
+        mimeType: mime,
+        name: name,
+      ).saveTo(location.path);
+    }
+    return;
+  }
   final box = context.findRenderObject();
   final origin = box is RenderBox && box.hasSize
       ? box.localToGlobal(Offset.zero) & box.size

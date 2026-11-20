@@ -1,6 +1,6 @@
 # TravelBuddy
 
-Explore 20 curated Indian destinations across trekking, wildlife, culture, wellness, and road trips. Search the catalog, check seasonal windows, compare two destinations, and save favorites. Build a trip, check off a packing list, and copy the itinerary to share. The catalog, scenery, saved places, and trip plans work without an account.
+Explore 20 Indian destinations across trekking, wildlife, culture, wellness, and road trips. Browse and compare the catalog, find trips that fit your dates and budget, and take your saved itinerary, packing list, and imported trail tracks offline.
 
 ## Run locally
 
@@ -11,48 +11,44 @@ flutter pub get
 flutter run
 ```
 
-Explore, comparison, and trip planning require no API credentials. Online map previews use Flutter Map and OpenStreetMap tiles. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
+The catalog, trip planning, and GPX import need no credentials. Interactive online maps use Flutter Map and OpenStreetMap with a viewing cache and visible attribution. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
 
-### Optional live weather
+### Optional provider configuration
 
-Copy `travelbuddy.example.json` to `travelbuddy.local.json`, set `USE_MOCK_DATA` to `false`, and fill in `OPENWEATHER_API_KEY`. Then run:
+Copy `travelbuddy.example.json` to `travelbuddy.local.json` and launch with:
 
 ```sh
 flutter run --dart-define-from-file=travelbuddy.local.json
 ```
 
-TravelBuddy uses the OpenWeather 5 Day / 3 Hour Forecast and groups readings by the destination's local day. The weather card labels sample data when the request is unavailable. Build-time values are visible in the compiled app. For a public release, keep the provider key on a backend that enforces rate limits and caches responses. [OpenWeather Forecast API](https://openweathermap.org/api/forecast5)
+- **Live forecasts.** Set `USE_MOCK_DATA` to `false` and add `OPENWEATHER_API_KEY`. The app groups OpenWeather forecast slots by local day and labels fallback samples. A public release should use a rate-limited weather proxy because build-time values are visible in the compiled app. [OpenWeather Forecast API](https://openweathermap.org/api/forecast5)
+- **Offline basemaps.** Set `OFFLINE_TILE_URL` to a direct HTTPS raster XYZ URL with `{z}`, `{x}`, and `{y}`, and supply the provider's required wording in `OFFLINE_TILE_ATTRIBUTION`. Use a provider or self-hosted server that explicitly permits offline downloads and offers PNG, JPEG, or WebP tiles. Web deployments also need provider CORS support. Avoid unrestricted provider secrets in client builds. Public OpenStreetMap tile endpoints are blocked from offline region downloads. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
+- **Region downloads.** Pick a catalog stop or enter a center point. The app fetches and saves raster tiles for zooms 10–13, shows actual received bytes, and supports cancellation and deletion. It enforces limits of 220 tiles and 24 MiB per region and 100 MiB of saved tile data per device. Reopen the saved region to view it without contacting the tile provider.
 
-The previous `.env` setup has been replaced by the local JSON configuration. Rotate any provider credentials that were previously committed.
+The local JSON file is ignored by Git. Rotate any provider credentials that were previously committed.
 
-## Project review and roadmap
+## Plan and share a trip
 
-| Area | What exists today | Recommended next step |
-| --- | --- | --- |
-| Discover | A bundled catalog, category scenery, search, seasonal filters, comparisons, and a map | Add a validated destination schema and admin publishing flow. Attach exact-site photographs with verified credits. Add verified permits, access dates, closures, and source timestamps. |
-| Plan | Hive-backed favorites, ordered trip stops, dates, packing lists, and copyable plans | Add per-day budgets and notes, human-readable PDF export, conflict-aware sync, and shared itineraries. |
-| Maps | Interactive destination map and stop previews. The offline manager simulates downloads | Add mobile offline style packs and bounded tile regions, real byte counts, cancel/retry, and airplane-mode tests. Add routing for road trips and vetted GPX tracks with elevation profiles for treks. |
-| Account and community | Demo accounts, local profile data, and mock community/review repositories | Implement sign-in, Firestore rules, cloud sync, reporting, and a moderation queue before enabling public posts or review uploads. |
-| Conditions and SOS | Optional weather forecast, sample fallback, destination coordinate sharing, and the verified national emergency dialer | Add permission-based device location, verified region-specific resources, and timestamped closure or severe-weather feeds. Validate the flows on real phones with location denied and in airplane mode. [Ministry of Home Affairs](https://www.mha.gov.in/scheme/dial-112-emergency-response-support-system-erss) |
+| Feature | Where to use it |
+| --- | --- |
+| **Find a trip** | On Explore, choose a starting city, travel dates, difficulty, and optional per-person budget. The results use catalog seasons, durations, and price ranges. Distances are straight-line estimates. |
+| **Trip brief and daily schedule** | Open a trip's workspace to save meeting points, booking references, notes, timed stops, and the packing checklist. Overlapping times are flagged and dates group the stops. |
+| **PDF and calendar** | Share a PDF from the trip workspace or export dated stops as an ICS file for another calendar app. The PDF includes the trip brief, so share it with intended recipients. [iCalendar specification](https://www.rfc-editor.org/rfc/rfc5545.html) |
+| **Budget and expenses** | Add category estimates and actual INR expenses. Select a payer and travelers to split an expense equally. Group balances round to the paise and balance exactly. |
+| **Travel group** | Share a group plan file from the group screen. Your friends can import it from Trips, record votes or packing assignments, and share an update back. Applying an update from the same group replaces the shared itinerary and keeps local booking references and expenses. This is a private file-sharing workflow with no cloud account or live sync. |
+| **Trail guides** | Open a destination's Route Map tab and choose Trail guide and GPX. Imported tracks are stored on-device, can be shared again, and display route geometry and available elevation in airplane mode. The guide links current-access questions to official sources where available. [GPX format](https://www.topografix.com/gpx/1/1/) |
+| **Offline maps** | Open Offline maps from a trip, a trail guide, or the navigation menu. A downloaded region centered on a destination includes an overlay for that destination's saved GPX. |
 
-### API choices
+Official guidance is seeded for [Valley of Flowers](https://uttarakhandtourism.gov.in/explore/valley-of-flowers) and [Kaziranga](https://nagaon.assam.gov.in/tourist-place-detail/220). Imported tracks remain user-supplied. Live permit and closure coverage depends on the local authority.
 
-| Use | Service | Setup and status |
-| --- | --- | --- |
-| Weather | OpenWeather 5 Day / 3 Hour Forecast | Optional and wired. Use a development key locally and a backend proxy for production. [API docs](https://openweathermap.org/api/forecast5) |
-| Online maps | Flutter Map and OpenStreetMap | Online destination and itinerary previews. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) |
-| Offline maps | Mapbox Maps SDK for Flutter | Proposed for Android and iOS. Replace simulation with real style and tile region downloads. Public OpenStreetMap tile servers prohibit bulk download. [Mapbox offline example](https://docs.mapbox.com/flutter/maps/examples/offline/) · [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/) |
-| Route geometry | Mapbox Directions API | Proposed for driving and supported walking routes. Pair with verified GPX tracks where a trek requires trail-specific coverage. [Directions API](https://docs.mapbox.com/api/navigation/directions/) |
-| Accounts and sync | Firebase Auth, Firestore, Cloud Storage, App Check, and FCM | Proposed. Add Auth and Firestore rules first, then media and notifications. [Firebase for Flutter](https://firebase.google.com/docs/flutter/setup) · [App Check](https://firebase.google.com/docs/app-check) |
-| Nearby search | Google Places API (New) | Optional for points of interest and hospital lookup. Use device location with consent and verify emergency-resource details independently. [Places API](https://developers.google.com/maps/documentation/places/web-service/overview) |
+## Production follow-ups
 
-The first release milestone should be reliable offline maps and verified destination data. Account sync and public community features can follow once authentication and moderation are in place.
+- Add more dated official sources and licensed, verified GPX tracks to the destination catalog.
+- Add Firebase Auth, Firestore access rules, and App Check for invitation access, cloud sync, and real-time group plan edits. Add moderation and reporting before enabling public community posting. [Firebase for Flutter](https://firebase.google.com/docs/flutter/setup)
+- Add an approved production tile service, run an on-device airplane-mode release check, and configure a server-side weather proxy.
+- Add road routing for supported trips and connect real device location to SOS after permissions and platform behavior are verified.
 
-### Scenery
-
-The JPEGs in `assets/scenery/` were created with built-in image generation as illustrative category backgrounds. The prompts requested natural, editorial landscape images with no text. The subjects were a Himalayan footpath at dawn, an Assam rhino in floodplain grass, a southern Indian sandstone temple courtyard, quiet Kerala backwaters, and a winding Ladakh mountain road.
-
-TravelBuddy ships Fraunces and Inter with their SIL Open Font Licenses in `assets/fonts/` so typography loads without a network request.
+The illustrative scenery and the licensed Fraunces and Inter fonts are bundled in `assets/`.
 
 ## Checks
 

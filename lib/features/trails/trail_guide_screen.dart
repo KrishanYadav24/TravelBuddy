@@ -115,6 +115,15 @@ class _TrailGuideState extends ConsumerState<TrailGuideScreen> {
               Wrap(
                 spacing: 8,
                 children: [
+                  if (widget.destinationId == 'dest_01')
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.open_in_new),
+                      label: const Text('Find Valley of Flowers GPX'),
+                      onPressed: () => launchUrl(
+                        Uri.parse('https://www.treksandtrails.in/treks/valley-of-flowers/'),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                    ),
                   FilledButton.icon(
                     onPressed: _busy ? null : _import,
                     icon: const Icon(Icons.file_open_outlined),
