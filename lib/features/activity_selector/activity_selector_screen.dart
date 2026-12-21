@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -85,7 +84,8 @@ class ActivitySelectorScreen extends ConsumerWidget {
                     onTap: () {
                       ref.read(selectedCategoryProvider.notifier).selectCategory(category.id);
                       // Sync legacy provider for backwards compatibility with existing filters
-                      ref.read(selectedActivitiesProvider.notifier).toggleActivity(category.id);
+                      ref.read(selectedActivitiesProvider.notifier).clearSelection();
+                      ref.read(selectedSubTypesProvider.notifier).clearSubTypes();
                     },
                   );
                 },
@@ -269,12 +269,7 @@ class _CategoryTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              CachedNetworkImage(
-                imageUrl: category.backgroundImageUrl,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => Container(color: AppColors.primaryLight),
-                errorWidget: (context, url, error) => Container(color: AppColors.primary),
-              ),
+              Image.asset(category.sceneryAsset, fit: BoxFit.cover, excludeFromSemantics: true),
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

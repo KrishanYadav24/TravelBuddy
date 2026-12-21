@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../../models/itinerary.dart';
+import '../../../models/trip_plan.dart';
 
 const String kItinerariesBoxName = 'itineraries_box';
 
@@ -18,9 +19,9 @@ class ItineraryNotifier extends Notifier<List<Itinerary>> {
         id: 'sample_trip_1',
         name: 'Himalayan Summer Expedition',
         stops: const [
-          ItineraryStop(destinationId: 'kedarkantha', order: 0),
-          ItineraryStop(destinationId: 'chopta_tungnath', order: 1),
-          ItineraryStop(destinationId: 'valley_of_flowers', order: 2),
+          ItineraryStop(destinationId: 'dest_02', order: 0),
+          ItineraryStop(destinationId: 'dest_04', order: 1),
+          ItineraryStop(destinationId: 'dest_01', order: 2),
         ],
         createdAt: DateTime.now(),
       );
@@ -53,7 +54,7 @@ class ItineraryNotifier extends Notifier<List<Itinerary>> {
 
   Itinerary createItinerary(String name) {
     final newTrip = Itinerary(
-      id: 'trip_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'trip_${DateTime.now().microsecondsSinceEpoch}',
       name: name.trim().isEmpty ? 'Untitled Trip' : name.trim(),
       stops: [],
       createdAt: DateTime.now(),
@@ -63,9 +64,79 @@ class ItineraryNotifier extends Notifier<List<Itinerary>> {
     return newTrip;
   }
 
+  Itinerary applyGroupPlan(Itinerary incoming, {String? updateId}) {
+    final index = state.indexWhere((trip) => trip.id == updateId);
+    if (index == -1) {
+      final imported = incoming.copyWith(id: 'trip_${DateTime.now().microsecondsSinceEpoch}');
+      _saveToHive(imported);
+      state = [imported, ...state];
+      return imported;
+    }
+    final current = state[index];
+    final localPlan = current.plan;
+    final shared = incoming.plan;
+    final stopPlans = {
+      for (final stop in incoming.stops)
+        stop.destinationId: TripStopPlan(
+          start: shared.stopPlans[stop.destinationId]?.start,
+          minutes: shared.stopPlans[stop.destinationId]?.minutes ?? 60,
+          note: localPlan.stopPlans[stop.destinationId]?.note ?? '',
+        ),
+    };
+    final updated = current.copyWith(stops: incoming.stops, plan: localPlan.copyWith(
+      people: {...shared.people, ...localPlan.people}.toList(),
+      votes: shared.votes, assignments: shared.assignments,
+      stopPlans: stopPlans, groupId: shared.groupId,
+    ));
+    _saveToHive(updated);
+    state = [...state]..[index] = updated;
+    return updated;
+  }
+
   void deleteItinerary(String id) {
     _removeFromHive(id);
     state = state.where((t) => t.id != id).toList();
+  }
+
+  void updatePlan(String id, TripPlan Function(TripPlan) change) {
+    final index = state.indexWhere((trip) => trip.id == id);
+    if (index == -1) return;
+    final trip = state[index];
+    final updated = trip.copyWith(plan: change(trip.plan));
+    _saveToHive(updated);
+    state = [...state]..[index] = updated;
+  }
+
+  void setStopPlan(String tripId, String destinationId, TripStopPlan details) {
+    final index = state.indexWhere((trip) => trip.id == tripId);
+    if (index == -1) return;
+    final trip = state[index];
+    if (!trip.stops.any((stop) => stop.destinationId == destinationId)) return;
+    final start = details.start;
+    final updated = trip.copyWith(
+      stops: [
+        for (final stop in trip.stops)
+          if (stop.destinationId == destinationId && start != null)
+            stop.copyWith(plannedDate: DateTime(start.year, start.month, start.day))
+          else stop,
+      ],
+      plan: trip.plan.copyWith(stopPlans: {...trip.plan.stopPlans, destinationId: details}),
+    );
+    _saveToHive(updated);
+    state = [...state]..[index] = updated;
+  }
+
+  void setPackedItem(String tripId, String itemId, bool packed) {
+    final index = state.indexWhere((trip) => trip.id == tripId);
+    if (index == -1) return;
+    final trip = state[index];
+    final items = {...trip.packedItems};
+    final changed = packed ? items.add(itemId) : items.remove(itemId);
+    if (!changed) return;
+
+    final updated = trip.copyWith(packedItems: items);
+    _saveToHive(updated);
+    state = [...state]..[index] = updated;
   }
 
   void addStop(String itineraryId, String destinationId, {DateTime? plannedDate}) {
@@ -99,7 +170,10 @@ class ItineraryNotifier extends Notifier<List<Itinerary>> {
           filtered.length,
           (i) => filtered[i].copyWith(order: i),
         );
-        final updatedTrip = trip.copyWith(stops: reindexed);
+        final updatedTrip = trip.copyWith(stops: reindexed, plan: trip.plan.copyWith(
+          stopPlans: {...trip.plan.stopPlans}..remove(destinationId),
+          votes: {...trip.plan.votes}..remove(destinationId),
+        ));
         _saveToHive(updatedTrip);
         return updatedTrip;
       }
@@ -140,7 +214,16 @@ class ItineraryNotifier extends Notifier<List<Itinerary>> {
           }
           return stop;
         }).toList();
-        final updatedTrip = trip.copyWith(stops: stops);
+        final previous = trip.plan.stopPlans[destinationId];
+        final start = previous?.start;
+        final plan = start == null ? trip.plan : trip.plan.copyWith(stopPlans: {
+          ...trip.plan.stopPlans,
+          destinationId: TripStopPlan(
+            start: date == null ? null : DateTime(date.year, date.month, date.day, start.hour, start.minute),
+            minutes: previous!.minutes, note: previous.note,
+          ),
+        });
+        final updatedTrip = trip.copyWith(stops: stops, plan: plan);
         _saveToHive(updatedTrip);
         return updatedTrip;
       }

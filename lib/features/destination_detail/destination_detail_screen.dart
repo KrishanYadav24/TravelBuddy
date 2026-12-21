@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import '../map/widgets/online_map_tiles.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/debug_navigation_drawer.dart';
+import '../../core/widgets/destination_photo.dart';
 import '../../core/widgets/sos_floating_button.dart';
 import '../../models/destination.dart';
 import '../../services/destination_repository.dart';
@@ -49,31 +53,40 @@ class _DestinationDetailScreenState
   @override
   Widget build(BuildContext context) {
     final asyncDestinations = ref.watch(allDestinationsProvider);
-    final allDestinations = asyncDestinations.asData?.value ?? [];
+    if (asyncDestinations.isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (asyncDestinations.hasError) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Destination')),
+        body: Center(
+          child: TextButton.icon(
+            onPressed: () => ref.invalidate(allDestinationsProvider),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Could not load destination. Retry'),
+          ),
+        ),
+      );
+    }
 
-    final destination = allDestinations.firstWhere(
-      (d) => d.id == widget.destinationId,
-      orElse: () => allDestinations.isNotEmpty
-          ? allDestinations.first
-          : const Destination(
-              id: 'fallback',
-              name: 'Destination',
-              activityTypes: ['trek'],
-              state: 'India',
-              region: 'Himalayas',
-              lat: 28.6139,
-              lng: 77.2090,
-              difficulty: DifficultyLevel.easy,
-              durationDays: 3,
-              altitudeMeters: 2000,
-              terrainType: 'Mountain',
-              description: 'Destination details loading...',
-              photoUrls: ['https://picsum.photos/seed/fallback/800/600'],
-              bestMonths: [1, 2, 3],
-              avgRating: 4.5,
-              reviewCount: 10,
-            ),
-    );
+    final allDestinations = asyncDestinations.requireValue;
+    final destination = allDestinations
+        .where((item) => item.id == widget.destinationId)
+        .firstOrNull;
+    if (destination == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Destination')),
+        body: Center(
+          child: TextButton(
+            onPressed: () => context.go('/explore'),
+            child: const Text('Destination unavailable. Back to Explore'),
+          ),
+        ),
+      );
+    }
+    final photoCount = destination.photoUrls.isEmpty ? 1 : destination.photoUrls.length;
 
     // Nearby destinations (excluding current)
     final nearbyDestinations = allDestinations
@@ -99,7 +112,7 @@ class _DestinationDetailScreenState
                       backgroundColor: Colors.black.withValues(alpha: 0.4),
                       child: IconButton(
                         icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
-                        onPressed: () => context.pop(),
+                        onPressed: () => context.canPop() ? context.pop() : context.go('/explore'),
                       ),
                     ),
                   ),
@@ -110,11 +123,17 @@ class _DestinationDetailScreenState
                       child: CircleAvatar(
                         backgroundColor: Colors.black.withValues(alpha: 0.4),
                         child: IconButton(
-                          icon: const Icon(Icons.share, color: Colors.white, size: 18),
-                          onPressed: () {
+                          icon: const Icon(Icons.copy, color: Colors.white, size: 18),
+                          tooltip: 'Copy destination details',
+                          onPressed: () async {
+                            await Clipboard.setData(ClipboardData(
+                              text: '${destination.name}, ${destination.state}\n'
+                                  'https://maps.google.com/?q=${destination.lat},${destination.lng}',
+                            ));
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Share link copied for ${destination.name}!'),
+                                content: Text('Copied ${destination.name} and its map link.'),
                                 duration: const Duration(seconds: 2),
                               ),
                             );
@@ -195,22 +214,16 @@ class _DestinationDetailScreenState
                         // Photo Carousel
                         PageView.builder(
                           controller: _pageController,
-                          itemCount: destination.photoUrls.length,
+                          itemCount: photoCount,
                           onPageChanged: (index) {
                             setState(() {
                               _currentPhotoIndex = index;
                             });
                           },
                           itemBuilder: (context, index) {
-                            return Image.network(
-                              destination.photoUrls[index],
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  color: AppColors.primaryLight.withValues(alpha: 0.2),
-                                  child: const Icon(Icons.landscape, size: 64, color: AppColors.primary),
-                                );
-                              },
+                            return DestinationPhoto(
+                              destination,
+                              photoUrl: destination.photoUrls.isEmpty ? null : destination.photoUrls[index],
                             );
                           },
                         ),
@@ -700,16 +713,6 @@ class _InfoPill extends StatelessWidget {
 // =============================================================================
 // SUB-WIDGET: Weather & Seasonality Card
 // =============================================================================
-/*
-================================================================================
-TODO: REAL WEATHER API INTEGRATION POINT
-================================================================================
-To wire real-time weather data:
-1. Replace mock values below with a WeatherRepository call (e.g., OpenWeatherMap API).
-2. Fetch live forecast using destination coordinates `(destination.lat, destination.lng)`.
-3. Provide reactive weather state via Riverpod `weatherProvider(destinationId)`.
-================================================================================
-*/
 class _WeatherCardWidget extends ConsumerWidget {
   final Destination destination;
 
@@ -734,7 +737,7 @@ class _WeatherCardWidget extends ConsumerWidget {
           height: 100,
           child: Center(child: CircularProgressIndicator()),
         ),
-        error: (err, stack) => Text('Weather unavailable: $err'),
+        error: (err, stack) => const Text('Weather is unavailable'),
         data: (weather) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -749,7 +752,7 @@ class _WeatherCardWidget extends ConsumerWidget {
                       Row(
                         children: [
                           Text(
-                            'Current Weather (Base Camp)',
+                            weather.isLiveApiData ? 'Local weather forecast' : 'Sample weather',
                             style: AppTypography.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
@@ -765,7 +768,7 @@ class _WeatherCardWidget extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              weather.isLiveApiData ? 'LIVE' : 'DEMO',
+                              weather.isLiveApiData ? 'OPENWEATHER' : 'DEMO',
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
@@ -790,9 +793,9 @@ class _WeatherCardWidget extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
 
-              // 5-Day Forecast Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: weather.dailyForecasts.map((forecast) {
                   return _ForecastDayChip(
                     day: forecast.dayName,
@@ -823,7 +826,7 @@ class _WeatherCardWidget extends ConsumerWidget {
             child: Row(
               children: List.generate(12, (index) {
                 final monthNum = index + 1;
-                final isBest = destination.bestMonths.contains(monthNum);
+                final isBest = destination.bestMonths.isEmpty || destination.bestMonths.contains(monthNum);
                 final isCurrent = monthNum == currentMonth;
 
                 return Container(
@@ -1114,12 +1117,9 @@ class _RouteMapTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Stub for full route GPS trail & elevation profile snippet.
-    return Padding(
+    return ListView(
       padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      children: [
           Text(
             'Trail Map & Coordinates',
             style: AppTypography.textTheme.bodyLarge?.copyWith(
@@ -1134,40 +1134,47 @@ class _RouteMapTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // Non-Interactive GoogleMap Snippet
+          // Non-Interactive OpenStreetMap Snippet
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: SizedBox(
               height: 220,
-              child: GoogleMap(
-                initialCameraPosition: CameraPosition(
-                  target: LatLng(destination.lat, destination.lng),
-                  zoom: 11.0,
-                ),
-                markers: {
-                  Marker(
-                    markerId: MarkerId(destination.id),
-                    position: LatLng(destination.lat, destination.lng),
-                    infoWindow: InfoWindow(title: destination.name),
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCenter: LatLng(destination.lat, destination.lng),
+                  initialZoom: 11.0,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.none,
                   ),
-                },
-                zoomControlsEnabled: false,
-                scrollGesturesEnabled: false,
-                rotateGesturesEnabled: false,
-                tiltGesturesEnabled: false,
+                ),
+                children: [
+                  const OnlineMapTiles(),
+                  const SimpleAttributionWidget(source: Text('OpenStreetMap contributors')),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: LatLng(destination.lat, destination.lng),
+                        width: 40,
+                        height: 40,
+                        child: const Icon(
+                          Icons.location_on,
+                          color: Colors.red,
+                          size: 36,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
-          if (destination.altitudeMeters != null)
-            Text(
-              'Elevation Profile: Base ${destination.altitudeMeters! - 1200}m ➔ Summit ${destination.altitudeMeters}m',
-              style: AppTypography.textTheme.bodyMedium?.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-        ],
-      ),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: () => context.push('/destination/${Uri.encodeComponent(destination.id)}/trail'),
+            icon: const Icon(Icons.route_outlined),
+            label: const Text('Trail guide and GPX'),
+          ),
+      ],
     );
   }
 }
@@ -1229,7 +1236,11 @@ class _PermitsSafetyTab extends StatelessWidget {
                     style: AppTypography.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
-                  Text(destination.permitInfo, style: AppTypography.textTheme.bodyMedium),
+                  Text('Confirm current permits and access with the local park authority.', style: AppTypography.textTheme.bodyMedium),
+                  TextButton(
+                    onPressed: () => context.push('/destination/${Uri.encodeComponent(destination.id)}/trail'),
+                    child: const Text('Open trail sources'),
+                  ),
                 ],
               ),
             ),

@@ -1,5 +1,4 @@
 import 'dart:ui';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,15 +59,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         fit: StackFit.expand,
         children: [
           // 1. Background image with blur filter
-          // TODO: Replace placeholder network photo with real trail photography asset
           ImageFiltered(
             imageFilter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-            child: CachedNetworkImage(
-              imageUrl: 'https://picsum.photos/id/1016/1080/1920', // TODO: Replace with real photography
-              fit: BoxFit.cover,
-              placeholder: (context, url) => Container(color: AppColors.primary),
-              errorWidget: (context, url, error) => Container(color: AppColors.primary),
-            ),
+            child: Image.asset('assets/scenery/trekking.jpg', fit: BoxFit.cover, excludeFromSemantics: true),
           ),
 
           // Dark tint layer over background image for visual contrast

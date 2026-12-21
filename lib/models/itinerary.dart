@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'trip_plan.dart';
+
 class ItineraryStop {
   final String destinationId;
   final int order;
@@ -49,12 +51,16 @@ class Itinerary {
   final String name;
   final List<ItineraryStop> stops;
   final DateTime createdAt;
+  final Set<String> packedItems;
+  final TripPlan plan;
 
   const Itinerary({
     required this.id,
     required this.name,
     required this.stops,
     required this.createdAt,
+    this.packedItems = const {},
+    this.plan = const TripPlan(),
   });
 
   Itinerary copyWith({
@@ -62,12 +68,16 @@ class Itinerary {
     String? name,
     List<ItineraryStop>? stops,
     DateTime? createdAt,
+    Set<String>? packedItems,
+    TripPlan? plan,
   }) {
     return Itinerary(
       id: id ?? this.id,
       name: name ?? this.name,
       stops: stops ?? this.stops,
       createdAt: createdAt ?? this.createdAt,
+      packedItems: packedItems ?? this.packedItems,
+      plan: plan ?? this.plan,
     );
   }
 
@@ -77,6 +87,8 @@ class Itinerary {
       'name': name,
       'stops': stops.map((s) => s.toMap()).toList(),
       'createdAt': createdAt.toIso8601String(),
+      'packedItems': packedItems.toList(),
+      'plan': plan.toMap(),
     };
   }
 
@@ -89,6 +101,8 @@ class Itinerary {
               .toList() ??
           [],
       createdAt: map['createdAt'] != null ? DateTime.parse(map['createdAt']) : DateTime.now(),
+      packedItems: (map['packedItems'] as List<dynamic>?)?.whereType<String>().toSet() ?? {},
+      plan: TripPlan.fromMap(map['plan'] as Map<String, dynamic>? ?? {}),
     );
   }
 

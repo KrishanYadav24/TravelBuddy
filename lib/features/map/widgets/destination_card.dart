@@ -1,9 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/destination_photo.dart';
 import '../../../models/destination.dart';
 import '../../wishlist/providers/wishlist_provider.dart';
 
@@ -56,14 +56,7 @@ class DestinationCard extends ConsumerWidget {
               child: SizedBox(
                 width: 90,
                 height: 90,
-                child: CachedNetworkImage(
-                  imageUrl: destination.photoUrls.isNotEmpty
-                      ? destination.photoUrls.first
-                      : 'https://picsum.photos/id/1018/300/300',
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(color: AppColors.primaryLight.withValues(alpha: 0.3)),
-                  errorWidget: (context, url, error) => Container(color: AppColors.primaryLight),
-                ),
+                child: DestinationPhoto(destination),
               ),
             ),
             const SizedBox(width: 12),

@@ -1,4 +1,7 @@
 # Miscellaneous
+.env
+.env.*
+travelbuddy.local.json
 *.class
 *.log
 *.pyc

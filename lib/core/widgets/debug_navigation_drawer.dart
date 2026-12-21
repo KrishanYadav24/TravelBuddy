@@ -1,28 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// Reusable Debug Navigation Drawer to test end-to-end routing on all feature screens.
+/// Navigation drawer shared by the travel planning screens.
 class DebugNavigationDrawer extends StatelessWidget {
   const DebugNavigationDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final currentRoute = GoRouterState.of(context).uri.toString();
+    final currentRoute = GoRouterState.of(context).uri.path;
 
     final routes = [
-      {'name': 'Onboarding', 'path': '/onboarding', 'icon': Icons.explore},
-      {'name': 'Authentication', 'path': '/auth', 'icon': Icons.lock},
-      {'name': 'Activity Selector', 'path': '/activity-selector', 'icon': Icons.hiking},
-      {'name': 'Interactive Map', 'path': '/map', 'icon': Icons.map},
-      {'name': 'Destination Detail (Sample ID: 101)', 'path': '/destination/101', 'icon': Icons.place},
-      {'name': 'Wishlist', 'path': '/wishlist', 'icon': Icons.favorite},
-      {'name': 'Itinerary', 'path': '/itinerary', 'icon': Icons.event_note},
-      {'name': 'Offline Mode', 'path': '/offline', 'icon': Icons.wifi_off},
+      {'name': 'Explore', 'path': '/explore', 'icon': Icons.explore},
+      {
+        'name': 'Browse by state',
+        'path': '/browse-by-state',
+        'icon': Icons.place,
+      },
+      {
+        'name': 'Activity filters',
+        'path': '/activity-selector',
+        'icon': Icons.hiking,
+      },
+      {'name': 'Map', 'path': '/map', 'icon': Icons.map},
+      {
+        'name': 'Saved destinations',
+        'path': '/wishlist',
+        'icon': Icons.bookmark,
+      },
+      {'name': 'Trips', 'path': '/itinerary', 'icon': Icons.event_note},
+      {'name': 'Offline maps', 'path': '/offline', 'icon': Icons.wifi_off},
       {'name': 'Community', 'path': '/community', 'icon': Icons.groups},
-      {'name': 'User Profile', 'path': '/profile', 'icon': Icons.person},
-      {'name': 'Emergency SOS', 'path': '/emergency', 'icon': Icons.warning_amber},
+      {'name': 'Profile', 'path': '/profile', 'icon': Icons.person},
+      {
+        'name': 'Emergency SOS',
+        'path': '/emergency',
+        'icon': Icons.warning_amber,
+      },
     ];
 
     return Drawer(
@@ -39,16 +55,8 @@ class DebugNavigationDrawer extends StatelessWidget {
                 children: [
                   Text(
                     'TravelBuddy',
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: Colors.white,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Route & Theme Debug Navigation',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.primaryLight,
-                        ),
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(color: Colors.white),
                   ),
                 ],
               ),
@@ -58,29 +66,34 @@ class DebugNavigationDrawer extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: routes.map((r) {
                   final path = r['path'] as String;
-                  final isSelected = currentRoute == path ||
-                      (path.startsWith('/destination/') && currentRoute.startsWith('/destination/'));
+                  final isSelected = currentRoute == path;
 
                   return ListTile(
                     leading: Icon(
                       r['icon'] as IconData,
-                      color: isSelected ? AppColors.accent : AppColors.textSecondary,
+                      color: isSelected
+                          ? AppColors.accent
+                          : AppColors.textSecondary,
                     ),
                     title: Text(
                       r['name'] as String,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                            color: isSelected ? AppColors.primary : AppColors.textPrimary,
-                          ),
-                    ),
-                    subtitle: Text(
-                      path,
-                      style: Theme.of(context).textTheme.labelSmall,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.textPrimary,
+                      ),
                     ),
                     selected: isSelected,
-                    selectedTileColor: AppColors.primaryLight.withValues(alpha: 0.12),
+                    selectedTileColor: AppColors.primaryLight.withValues(
+                      alpha: 0.12,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppTheme.buttonRadius,
+                      ),
                     ),
                     onTap: () {
                       Navigator.pop(context); // close drawer

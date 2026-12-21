@@ -28,7 +28,7 @@ void main() {
       expect(log.single.arguments['text'], contains('30.7268° N, 78.4354° E'));
     });
 
-    testWidgets('EmergencyScreen renders SOS title, GPS panel, call buttons, and hospital card', (tester) async {
+    testWidgets('EmergencyScreen labels catalog coordinates and shows the national emergency number', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: EmergencyScreen(
@@ -42,24 +42,13 @@ void main() {
       // Verify Header
       expect(find.text('SOS Emergency Assistance'), findsOneWidget);
 
-      // Verify GPS Location Panel
-      expect(find.textContaining('Current Location (Kedarkantha Peak)'), findsOneWidget);
+      expect(find.text('Kedarkantha Peak'), findsOneWidget);
+      expect(find.text('Destination coordinates'), findsOneWidget);
       expect(find.text('30.7268° N, 78.4354° E'), findsOneWidget);
-      expect(find.text('Copy GPS'), findsOneWidget);
-      expect(find.text('Share Location'), findsOneWidget);
-
-      // Verify Emergency Helplines
-      expect(find.text('CALL LOCAL POLICE'), findsOneWidget);
-      expect(find.text('FOREST DEPT HELPLINE'), findsOneWidget);
-      expect(find.text('DISASTER MANAGEMENT'), findsOneWidget);
-
-      // Verify Nearest Hospital Card
-      expect(find.text('District Hospital Uttarkashi'), findsOneWidget);
-      expect(find.text('Call Hospital'), findsOneWidget);
-      expect(find.text('Directions'), findsOneWidget);
-
-      // Verify Safety Protocol
-      expect(find.text('Offline Mountain SOS Protocol'), findsOneWidget);
+      expect(find.text('Copy coordinates'), findsOneWidget);
+      expect(find.text('Share destination'), findsOneWidget);
+      expect(find.text('Call 112'), findsOneWidget);
+      expect(find.byType(SelectableText), findsOneWidget);
     });
 
     testWidgets('SosFloatingButton renders with danger icon', (tester) async {
